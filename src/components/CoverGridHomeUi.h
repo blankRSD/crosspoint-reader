@@ -63,5 +63,10 @@ class CoverGridHomeUi final : public UiAppHost {
   freeink::ui::CoverGridProps grid;
   freeink::ui::Rect gridBounds{};
   freeink::ui::TabBarProps tabs;
-  std::array<freeink::ui::TabItem, 5> tabItems;
+#if defined(CROSSPOINT_APPS) && CROSSPOINT_APPS
+  static constexpr size_t MAX_TABS = 6;
+#else
+  static constexpr size_t MAX_TABS = 5;
+#endif
+  std::array<freeink::ui::TabItem, MAX_TABS> tabItems;
 };

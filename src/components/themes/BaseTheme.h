@@ -167,8 +167,14 @@ constexpr ThemeMetrics values = {.batteryWidth = 15,
                                  .headerSidePadding = 18,
                                  .headerUnderlineSize = 0,
                                  .headerTitleAlign = 1,  // centered
+#if defined(CROSSPOINT_APPS) && CROSSPOINT_APPS
+                                 // Tightened so 6 Home rows clear bottom button hints on X3 (792px) and X4 (800px).
+                                 .menuRowHeight = 40,
+                                 .menuSpacing = 6,
+#else
                                  .menuRowHeight = 45,
                                  .menuSpacing = 8,
+#endif
                                  .tabSpacing = 10,
                                  .tabBarHeight = 50,
                                  .scrollBarWidth = 4,

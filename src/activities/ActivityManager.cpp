@@ -29,6 +29,9 @@
 #include "network/CrossPointWebServerActivity.h"
 #include "network/UsbDriveActivity.h"
 #include "plugins/PluginCatalogActivity.h"
+#if defined(CROSSPOINT_APPS) && CROSSPOINT_APPS
+#include "apps/AppsLauncherActivity.h"
+#endif
 #include "reader/ReaderActivity.h"
 #include "reader/RemoteTurnGate.h"
 #include "settings/OpdsServerListActivity.h"
@@ -156,6 +159,9 @@ void ActivityManager::loop() {
     bool statusBarTap = false;
     if (mappedInput.hasTouch() && (currentActivity->name == "Home" || currentActivity->name == "FileBrowser" ||
                                    currentActivity->name == "Settings" || currentActivity->name == "SettingsList" ||
+#if defined(CROSSPOINT_APPS) && CROSSPOINT_APPS
+                                   currentActivity->name == "AppsLauncher" ||
+#endif
                                    currentActivity->name == "NetworkModeSelection")) {
       int tx = 0;
       int ty = 0;
@@ -355,6 +361,17 @@ void ActivityManager::goToPlugins() {
   replaceActivity(std::make_unique<PluginCatalogActivity>(renderer, mappedInput, /*rootMode=*/true));
 }
 
+#if defined(CROSSPOINT_APPS) && CROSSPOINT_APPS
+void ActivityManager::goToApps() {
+  auto activity = makeUniqueNoThrow<AppsLauncherActivity>(renderer, mappedInput);
+  if (!activity) {
+    LOG_ERR("ACT", "OOM: Apps launcher activity");
+    return;
+  }
+  replaceActivity(std::move(activity));
+}
+#endif
+
 void ActivityManager::goToReader(std::string path, const bool allowFastInitialRefresh) {
   if (path.empty()) {
     goToFileBrowser("/");
@@ -402,6 +419,10 @@ void ActivityManager::goHome(HomeMenuItem initialMenuItem, bool cleanInitialRefr
       initialMenuItem = HomeMenuItem::OPDS_BROWSER;
     } else if (activityName == "CrossPointWebServer") {
       initialMenuItem = HomeMenuItem::FILE_TRANSFER;
+#if defined(CROSSPOINT_APPS) && CROSSPOINT_APPS
+    } else if (activityName == "AppsLauncher") {
+      initialMenuItem = HomeMenuItem::APPS;
+#endif
     } else if (activityName == "Settings" || activityName == "SettingsList") {
       initialMenuItem = HomeMenuItem::SETTINGS_MENU;
     }

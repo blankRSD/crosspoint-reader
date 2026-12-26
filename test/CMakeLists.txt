@@ -118,6 +118,8 @@ add_subdirectory(plugin_picker_layout)
 add_subdirectory(protected_paths)
 add_subdirectory(ota_version)
 add_subdirectory(edge_light_slide)
+add_subdirectory(app_registry)
+add_subdirectory(clock_format)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_test(NAME VectorFontIdentity COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_vector_font_identity.py)

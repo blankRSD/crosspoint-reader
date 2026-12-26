@@ -30,7 +30,11 @@
 #include "util/BookProgress.h"
 
 int HomeActivity::getMenuItemCount() const {
+#if defined(CROSSPOINT_APPS) && CROSSPOINT_APPS
+  int count = 5;  // File Browser, Library, File transfer, Apps, Settings
+#else
   int count = 4;  // File Browser, Library, File transfer, Settings
+#endif
   if (!recentBooks.empty()) {
     count += recentBooks.size();
   }
@@ -378,6 +382,11 @@ void HomeActivity::loop() {
       case HomeMenuItem::FILE_TRANSFER:
         onFileTransferOpen();
         break;
+#if defined(CROSSPOINT_APPS) && CROSSPOINT_APPS
+      case HomeMenuItem::APPS:
+        onAppsOpen();
+        break;
+#endif
       case HomeMenuItem::SETTINGS_MENU:
         onSettingsOpen();
         break;
@@ -585,8 +594,15 @@ void HomeActivity::render(RenderLock&&) {
 
   // Build menu items dynamically
   std::vector<const char*> menuItems = {tr(STR_BROWSE_FILES), tr(STR_LIBRARY), tr(STR_FILE_TRANSFER),
+#if defined(CROSSPOINT_APPS) && CROSSPOINT_APPS
+                                        tr(STR_APPS),
+#endif
                                         tr(STR_SETTINGS_TITLE)};
-  std::vector<UIIcon> menuIcons = {Folder, Library, Transfer, Settings};
+  std::vector<UIIcon> menuIcons = {Folder, Library, Transfer,
+#if defined(CROSSPOINT_APPS) && CROSSPOINT_APPS
+                                   Blocks,
+#endif
+                                   Settings};
 
   if (slotItem() != HomeMenuItem::NONE) {
     menuItems.insert(menuItems.begin() + 2, hasPlugins ? tr(STR_PLUGINS) : tr(STR_OPDS_BROWSER));
@@ -636,3 +652,7 @@ void HomeActivity::onFileTransferOpen() { activityManager.goToFileTransfer(); }
 void HomeActivity::onOpdsBrowserOpen() { activityManager.goToBrowser(); }
 
 void HomeActivity::onPluginsOpen() { activityManager.goToPlugins(); }
+
+#if defined(CROSSPOINT_APPS) && CROSSPOINT_APPS
+void HomeActivity::onAppsOpen() { activityManager.goToApps(); }
+#endif
